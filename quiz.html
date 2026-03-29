@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dodo Love Quiz 💖</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    color: white;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+.container { margin-top: 50px; }
+
+button {
+    padding: 12px 25px;
+    margin: 10px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background: white;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+button:hover { transform: scale(1.05); }
+
+.hidden { display: none; }
+
+.option {
+    display: block;
+    margin: 10px auto;
+    width: 250px;
+}
+
+#timer { font-size: 20px; }
+
+table {
+    margin: auto;
+    background: white;
+    color: black;
+}
+
+/* hearts */
+.heart {
+    position: fixed;
+    animation: float 5s linear infinite;
+    font-size: 20px;
+}
+
+@keyframes float {
+    from { transform: translateY(100vh); }
+    to { transform: translateY(-10vh); }
+}
+</style>
+</head>
+
+<body>
+
+<audio autoplay loop>
+<source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3">
+</audio>
+
+<div class="container">
+
+<h1>💖 Dodo Love Quiz 💖</h1>
+
+<div id="start">
+<input type="text" id="username" placeholder="Enter your name">
+<br><br>
+<button onclick="startQuiz()">Start Love Test 💘</button>
+</div>
+
+<div id="quiz" class="hidden">
+<h2 id="question"></h2>
+<div id="timer">Time: 15</div>
+<div id="options"></div>
+
+<button id="lifelineBtn" onclick="useLifeline()">50-50 (2 left)</button>
+<br>
+<button onclick="nextQuestion()">Next</button>
+</div>
+
+<div id="result" class="hidden">
+<h2 id="scoreText"></h2>
+<h3 id="message"></h3>
+
+<h3>🏆 Lovers Leaderboard</h3>
+<table border="1">
+<tr><th>Name</th><th>Score</th></tr>
+<tbody id="leaderboard"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+
+let questions = [
+{q:"What is dodo favourite football club?",options:["FC Barcelona","Real Madrid","Manchester City","Liverpool"],answer:[0]},
+{q:"What is the most special date in dodo life?",options:["4/7/2007","25/3/2008","10/8/2022","12/7/2023"],answer:[2]},
+{q:"What is dodo mobile brand?",options:["Samsung","Vivo","Redmi","Oppo"],answer:[3]},
+{q:"How does Kunal like to see you? 😏",options:["Suit","Saree","Without anything hehe"],answer:[0,1],special:true},
+{q:"What is dodo cheat meal?",options:["Chhole Bhature","Butter Chicken","Pizza","Chilli Potato"],answer:[0]},
+{q:"What is dodo hometown?",options:["Darbhanga","Sitamarhi","Chhapre","Madhubani"],answer:[0]},
+{q:"What is my favourite colour?",options:["Black","Yellow","Dark Blue","Red"],answer:[2]},
+{q:"Where does dodo have a mole?",options:["Left leg","Right leg","Left hand","Right hand"],answer:[2]},
+{q:"How many kids dodo want?",options:["4","483","3","2"],answer:[3]},
+{q:"What does dodo like?",options:["Alcohol","Fruit juice","Beer","Cold drinks"],answer:[1]},
+{q:"What will dodo like with you?",options:["Alone in a rainy night","Alone on mountains","Alone on a beach","He just wants to be alone with you"],answer:[3]},
+{q:"What is dodo sim card network?",options:["Jio","VI","Airtel","BSNL"],answer:[1]},
+{q:"What is dodo normal summer outfit?",options:["Baniyan shorts","Shirt pant","Tshirt boxer","Naked 😏"],answer:[0]},
+{q:"How did he save your name on his phone?",options:["Kukku baby","Vidhi","Vidhisha","Kukku"],answer:[1]},
+{q:"Where does he like to kiss you the most?",options:["Butts","Thighs","Breasts","Neck"],answer:[1]}
+];
+
+let currentQ=0,score=0,lifelines=2,selected=null,name="",timeLeft=15,timer;
+
+function startQuiz(){
+name=document.getElementById("username").value;
+if(name==="") return alert("Enter your name!");
+document.getElementById("start").classList.add("hidden");
+document.getElementById("quiz").classList.remove("hidden");
+loadQuestion();
+}
+
+function loadQuestion(){
+selected=null;
+let q=questions[currentQ];
+document.getElementById("question").innerText=q.q;
+
+let html="";
+q.options.forEach((opt,i)=>{
+html+=`<button class="option" onclick="selectOption(${i})">${opt}</button>`;
+});
+document.getElementById("options").innerHTML=html;
+startTimer();
+}
+
+function selectOption(i){ selected=i; }
+
+function nextQuestion(){
+if(selected===null) return alert("Answer karo 😏");
+
+clearInterval(timer);
+let q=questions[currentQ];
+
+if(q.answer.includes(selected)){
+score+=4;
+if(q.special){
+alert("😏 you look good in both... kaafi time hua dono me dekhe hue 😏🔥");
+}
+}else score-=1;
+
+currentQ++;
+
+if(currentQ<questions.length) loadQuestion();
+else showResult();
+}
+
+function startTimer(){
+timeLeft=15;
+document.getElementById("timer").innerText="Time: "+timeLeft;
+
+clearInterval(timer);
+timer=setInterval(()=>{
+timeLeft--;
+document.getElementById("timer").innerText="Time: "+timeLeft;
+
+if(timeLeft===0){
+clearInterval(timer);
+selected=-1;
+nextQuestion();
+}
+},1000);
+}
+
+function useLifeline(){
+if(lifelines<=0) return alert("No lifelines left!");
+
+lifelines--;
+document.getElementById("lifelineBtn").innerText=`50-50 (${lifelines} left)`;
+
+let q=questions[currentQ];
+let removed=0;
+
+document.querySelectorAll(".option").forEach((btn,i)=>{
+if(!q.answer.includes(i)&&removed<2){
+btn.style.display="none";
+removed++;
+}
+});
+}
+
+function showResult(){
+document.getElementById("quiz").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+
+let correct=Math.floor(score/4);
+document.getElementById("scoreText").innerText=`Score: ${score}`;
+
+let msg="";
+if(correct>=12){
+msg="💖 dodo is very happy 💖<br><br>💌 You truly know me… I love you Kukku 💘";
+}else if(correct>=8){
+msg="🙂 dodo expected more";
+}else{
+msg="💔 you broke my heart";
+}
+
+document.getElementById("message").innerHTML=msg;
+
+let data=JSON.parse(localStorage.getItem("quizScores"))||[];
+data.push({name:name,score:score});
+localStorage.setItem("quizScores",JSON.stringify(data));
+
+let table=document.getElementById("leaderboard");
+table.innerHTML="";
+data.sort((a,b)=>b.score-a.score);
+
+data.forEach(p=>{
+table.innerHTML+=`<tr><td>${p.name}</td><td>${p.score}</td></tr>`;
+});
+
+startHearts();
+}
+
+function startHearts(){
+setInterval(()=>{
+let h=document.createElement("div");
+h.className="heart";
+h.innerText="💖";
+h.style.left=Math.random()*100+"vw";
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),5000);
+},300);
+}
+
+</script>
+
+</body>
+</html>
